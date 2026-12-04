@@ -220,7 +220,7 @@ def page_zebrafish_load() -> None:
             run_uploads = st.button("Run Analysis", type="primary", width="stretch")
 
         use_sample = st.button("Use the bundled sample file", width="stretch")
-        use_sample_multi = st.button("Use sample files (3-fish comparison demo)", width="stretch")
+        use_sample_multi = st.button("Use sample files (2-fish comparison demo)", width="stretch")
 
         with st.expander("Config (optional)"):
             cfg_upload = st.file_uploader("Config JSON", type=["json"], key="zf_config")
