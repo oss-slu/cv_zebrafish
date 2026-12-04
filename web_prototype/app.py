@@ -15,6 +15,7 @@ from __future__ import annotations
 import base64
 import json
 import sys
+import time
 from pathlib import Path
 
 import streamlit as st
@@ -192,6 +193,29 @@ def page_species() -> None:
     st.markdown(f'<div class="cvz-center cvz-note">{SCOPE_NOTE}</div>', unsafe_allow_html=True)
 
 
+def _analyze_with_progress(files, config, existing):
+    """Analyze the files one at a time behind a progress bar.
+
+    st.spinner never shows in the browser build: it waits on a background thread, and
+    Pyodide has none. The short time.sleep is what lets the bar appear there: stlite rewrites
+    it to ``await asyncio.sleep``, which hands control back so the page can redraw.
+    """
+    _, mid, _ = st.columns([1, 2, 1])
+    with mid:
+        bar = st.progress(0.0)
+    loaded, failures = list(existing), []
+    steps = len(files) + 1  # one per file, plus drawing the results page
+    for i, (name, data) in enumerate(files):
+        bar.progress((i + 1) / steps, text=f"Analyzing {name} ({i + 1} of {len(files)})…")
+        time.sleep(0.05)
+        loaded, failed = analyze_fish_files([(name, data)], config, existing_fish=loaded)
+        failures.extend(failed)
+    # Stays on screen while the results page is built on the next run.
+    bar.progress(1.0, text="Preparing graphs…")
+    time.sleep(0.05)
+    return loaded, failures
+
+
 def page_zebrafish_load() -> None:
     if _back_row():
         _reset_to_species()
@@ -244,10 +268,7 @@ def page_zebrafish_load() -> None:
     else:
         files = [(u.name, u.getvalue()) for u in (uploads or [])]
 
-    with st.spinner("Running analysis…"):
-        loaded_fish, failures = analyze_fish_files(
-            files, config, existing_fish=existing
-        )
+    loaded_fish, failures = _analyze_with_progress(files, config, existing)
 
     for fname, errors in failures:
         st.error(f"Failed to load {fname}: " + " ".join(errors))
@@ -518,17 +539,21 @@ def page_mouse_analysis() -> None:
     )
 
 
-PAGES = {
-    "species": page_species,
-    "zebrafish_load": page_zebrafish_load,
-    "zebrafish_results": page_zebrafish_results,
-    "mouse_load": page_mouse_load,
-    "mouse_analysis": page_mouse_analysis,
-}
-
 st.set_page_config(page_title="CV Zebrafish", page_icon=str(IMAGES / "fish1.png"), layout="wide")
 st.session_state.setdefault("page", "species")
 _style()
 _sidebar(st.session_state.page)
-PAGES[st.session_state.page]()
+# Direct calls, not a dict lookup: stlite can only make a page async (needed for the
+# progress bar's time.sleep, see _analyze_with_progress) when it can see which function is called.
+page = st.session_state.page
+if page == "species":
+    page_species()
+elif page == "zebrafish_load":
+    page_zebrafish_load()
+elif page == "zebrafish_results":
+    page_zebrafish_results()
+elif page == "mouse_load":
+    page_mouse_load()
+elif page == "mouse_analysis":
+    page_mouse_analysis()
 _footer()
