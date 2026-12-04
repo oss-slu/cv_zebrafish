@@ -27,6 +27,7 @@ dist/
 !data/samples/csv/correct_format.csv
 !data/samples/csv/calculated_data_enriched.csv
 !data/samples/csv/adult/*.csv
+!data/samples/csv/comparison/*.csv
 
 # Environment files
 .env

@@ -34,6 +34,8 @@ STATIC_FILES = [
     "web_prototype/app.py",
     "web_prototype/adapter.py",
     "data/samples/csv/correct_format.csv",
+    "data/samples/csv/comparison/different_fish_1.csv",
+    "data/samples/csv/comparison/second_fish.csv",
     "data/samples/jsons/BaseConfig.json",
     "assets/images/fish1.png",
     "assets/images/mouse.png",
