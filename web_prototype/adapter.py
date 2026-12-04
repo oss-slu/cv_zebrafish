@@ -47,6 +47,12 @@ from src.core.comparison.fish_plot_data import FishColorMap  # noqa: E402
 
 SAMPLE_CONFIG_PATH = REPO_ROOT / "data" / "samples" / "jsons" / "BaseConfig.json"
 SAMPLE_CSV_PATH = REPO_ROOT / "data" / "samples" / "csv" / "correct_format.csv"
+# Comparison demo: the main sample plus two other recordings, so the overlay shows real differences.
+SAMPLE_COMPARISON_PATHS = (
+    SAMPLE_CSV_PATH,
+    REPO_ROOT / "data" / "samples" / "csv" / "comparison" / "different_fish_1.csv",
+    REPO_ROOT / "data" / "samples" / "csv" / "comparison" / "second_fish.csv",
+)
 
 # Columns shown in the summary table: (results column, label, unit).
 SUMMARY_COLUMNS = (

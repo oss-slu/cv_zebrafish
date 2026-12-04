@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from adapter import (  # noqa: E402
     REPO_ROOT,
+    SAMPLE_COMPARISON_PATHS,
     SAMPLE_CSV_PATH,
     AnalysisResult,
     FishColorMap,
@@ -219,7 +220,7 @@ def page_zebrafish_load() -> None:
             run_uploads = st.button("Run Analysis", type="primary", width="stretch")
 
         use_sample = st.button("Use the bundled sample file", width="stretch")
-        use_sample_multi = st.button("Use sample files (2-fish comparison demo)", width="stretch")
+        use_sample_multi = st.button("Use sample files (3-fish comparison demo)", width="stretch")
 
         with st.expander("Config (optional)"):
             cfg_upload = st.file_uploader("Config JSON", type=["json"], key="zf_config")
@@ -239,8 +240,7 @@ def page_zebrafish_load() -> None:
     if use_sample and not run_uploads and not use_sample_multi:
         files = [(SAMPLE_CSV_PATH.name, SAMPLE_CSV_PATH.read_bytes())]
     elif use_sample_multi:
-        raw = SAMPLE_CSV_PATH.read_bytes()
-        files = [("fish1_control.csv", raw), ("fish2_treated.csv", raw)]
+        files = [(p.name, p.read_bytes()) for p in SAMPLE_COMPARISON_PATHS]
     else:
         files = [(u.name, u.getvalue()) for u in (uploads or [])]
 

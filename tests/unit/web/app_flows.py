@@ -92,6 +92,17 @@ def test_zebrafish_multi_fish_comparison_flow():
     assert len(at.dataframe) >= 1
 
 
+def test_comparison_demo_button_loads_three_different_fish():
+    at = _click(_app(), "Continue")
+    at = _click(at, "Use sample files (3-fish comparison demo)")
+
+    assert not at.exception
+    assert at.session_state.page == "zebrafish_results"
+    fish = at.session_state.loaded_fish
+    assert [f.label for f in fish] == ["correct_format", "different_fish_1", "second_fish"]
+    assert any("3 fish loaded" in c.value for c in at.caption)
+
+
 def test_footer_shows_build_sha_only_in_built_site(tmp_path):
     assert not any('class="cvz-footer"' in m.value for m in _app().markdown)
 
